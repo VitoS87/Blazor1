@@ -1,0 +1,50 @@
+﻿@page "/delivery"
+@inject GraphQlClient Gql
+
+<h3>Заказ на доставку</h3>
+
+@if (_order == null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <p class="text-muted">
+        Сформирован: @_order.CreatedAt.ToString("dd.MM.yyyy HH:mm") &middot;
+        Позиций: <b>@_order.ItemsCount</b>
+    </p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>VIN</th>
+                <th>Автомобиль</th>
+                <th>Класс</th>
+                <th class="text-end">Цена, руб.</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in _order.Items)
+            {
+                <tr>
+                    <td>@i.Vin</td>
+                    <td>@i.FullName</td>
+                    <td>@i.CarClass</td>
+                    <td class="text-end">@i.Price.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private DeliveryOrderDto? _order;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<DeliveryData>(
+            "query { deliveryOrder { createdAt itemsCount items { vin fullName carClass price } } }");
+
+        _order = data.DeliveryOrder;
+    }
+}

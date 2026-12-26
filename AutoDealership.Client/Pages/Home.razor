@@ -1,0 +1,29 @@
+﻿@page "/"
+@inject GraphQlClient Gql
+
+<h1>Информационная система «Автосалон»</h1>
+
+@if (_total is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <div class="alert alert-info mt-3">
+        <h4 class="alert-heading">Продажи за последний месяц</h4>
+        <p class="mb-0 fs-3">@_total.Value.ToString("N0") ₽</p>
+    </div>
+}
+
+<p class="mt-4 text-muted">Выберите раздел в меню слева.</p>
+
+@code {
+    private decimal? _total;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<SalesTotalData>(
+            "query { salesTotalLastMonth }");
+        _total = data.SalesTotalLastMonth;
+    }
+}

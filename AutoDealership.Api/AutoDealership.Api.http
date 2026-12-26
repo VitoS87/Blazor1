@@ -1,0 +1,62 @@
+@host = https://localhost:7085
+@contentType = application/json
+
+### 1. Сумма продаж за последний месяц
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ salesTotalLastMonth }" }
+
+### 2. Каталог автомобилей
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ catalog { id brand model year carClass price inStock } }" }
+
+### 3. Все продажи
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ sales { id saleDate amount car customer seller } }" }
+
+### 4. Заказ на доставку
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ deliveryOrder { createdAt itemsCount items { fullName vin price } } }" }
+
+### 5. Все покупатели
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ customers { id lastName firstName phone email } }" }
+
+### 6. Покупки покупателя
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ customerPurchases(customerId: 1) { saleDate amount car } }" }
+
+### 7. Продажи продавцов за месяц
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ sellerSalesTotalsLastMonth { sellerName salesCount totalAmount } }" }
+
+### 8. Автомобили в салоне
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ carsInSalon { brand model price } }" }
+
+### 9. В продаже более года
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ carsOnSaleOverYear { brand model arrivalDate } }" }
+
+### 10. Авто заданного класса в наличии
+POST {{host}}/graphql
+Content-Type: {{contentType}}
+
+{ "query": "{ carsByClassInSalon(carClass: \"кроссовер\") { brand model carClass } }" }

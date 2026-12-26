@@ -1,0 +1,38 @@
+﻿@page "/in-salon"
+@inject GraphQlClient Gql
+
+<h3>Автомобили, имеющиеся в салоне</h3>
+
+@if (_cars is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped mt-3">
+        <thead><tr><th>Марка</th><th>Модель</th><th>Год</th><th>Класс</th><th class="text-end">Цена, ₽</th></tr></thead>
+        <tbody>
+            @foreach (var c in _cars)
+            {
+                <tr>
+                    <td>@c.Brand</td>
+                    <td>@c.Model</td>
+                    <td>@c.Year</td>
+                    <td>@c.CarClass</td>
+                    <td class="text-end">@c.Price.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<CarDto>? _cars;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<CarsInSalonData>(@"
+            query { carsInSalon { brand model year carClass price } }");
+        _cars = data.CarsInSalon;
+    }
+}

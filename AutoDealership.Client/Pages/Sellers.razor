@@ -1,0 +1,42 @@
+﻿@page "/sellers"
+@inject GraphQlClient Gql
+
+<h3>Продажи продавцов за последний месяц</h3>
+
+@if (_sellers is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr><th>Продавец</th><th class="text-end">Кол-во продаж</th><th class="text-end">Сумма, ₽</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in _sellers)
+            {
+                <tr>
+                    <td>@s.SellerName</td>
+                    <td class="text-end">@s.SalesCount</td>
+                    <td class="text-end">@s.TotalAmount.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SellerSalesTotalDto>? _sellers;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<SellersData>(@"
+            query {
+              sellerSalesTotalsLastMonth {
+                sellerName salesCount totalAmount
+              }
+            }");
+        _sellers = data.SellerSalesTotalsLastMonth;
+    }
+}

@@ -1,0 +1,52 @@
+﻿@page "/sales"
+@inject GraphQlClient Gql
+
+<h3>Все продажи</h3>
+
+@if (_sales is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Автомобиль</th>
+                <th>Покупатель</th>
+                <th>Продавец</th>
+                <th class="text-end">Сумма, ₽</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in _sales)
+            {
+                <tr>
+                    <td>@s.Id</td>
+                    <td>@s.SaleDate.ToString("dd.MM.yyyy")</td>
+                    <td>@s.Car</td>
+                    <td>@s.Customer</td>
+                    <td>@s.Seller</td>
+                    <td class="text-end">@s.Amount.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SaleDto>? _sales;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<SalesData>(@"
+            query {
+              sales {
+                id saleDate amount car customer seller
+              }
+            }");
+        _sales = data.Sales;
+    }
+}

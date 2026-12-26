@@ -1,0 +1,50 @@
+﻿@page "/by-class"
+@inject GraphQlClient Gql
+
+<h3>Автомобили заданного класса в наличии</h3>
+
+<div class="input-group mb-3" style="max-width: 420px;">
+    <input class="form-control" @bind="_carClass" placeholder="Например: кроссовер" />
+    <button class="btn btn-primary" @onclick="Search">Найти</button>
+</div>
+
+@if (_cars is not null)
+{
+    <table class="table table-striped">
+        <thead><tr><th>Марка</th><th>Модель</th><th>Год</th><th>Класс</th><th class="text-end">Цена, ₽</th></tr></thead>
+        <tbody>
+            @foreach (var c in _cars)
+            {
+                <tr>
+                    <td>@c.Brand</td>
+                    <td>@c.Model</td>
+                    <td>@c.Year</td>
+                    <td>@c.CarClass</td>
+                    <td class="text-end">@c.Price.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (_cars.Count == 0)
+    {
+        <p class="text-muted">Ничего не найдено.</p>
+    }
+}
+
+@code {
+    private string _carClass = "кроссовер";
+    private List<CarDto>? _cars;
+
+    private async Task Search()
+    {
+        var data = await Gql.QueryAsync<CarsByClassData>(@"
+            query ($carClass: String!) {
+              carsByClassInSalon(carClass: $carClass) {
+                brand model year carClass price
+              }
+            }",
+            new { carClass = _carClass });
+        _cars = data.CarsByClassInSalon;
+    }
+}

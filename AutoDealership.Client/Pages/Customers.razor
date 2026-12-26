@@ -1,0 +1,85 @@
+﻿@page "/customers"
+@inject GraphQlClient Gql
+
+<h3>Покупатели</h3>
+
+@if (_customers is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>№</th><th>ФИО</th><th>Телефон</th><th>Email</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in _customers)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>@c.LastName @c.FirstName @c.MiddleName</td>
+                    <td>@c.Phone</td>
+                    <td>@c.Email</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary"
+                                @onclick="() => LoadPurchases(c.Id)">
+                            Покупки
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (_purchases is not null)
+{
+    <h4 class="mt-4">Покупки покупателя № @_selectedId</h4>
+    @if (_purchases.Count == 0)
+    {
+        <p class="text-muted">Покупок нет.</p>
+    }
+    else
+    {
+        <table class="table table-sm">
+            <thead><tr><th>Дата</th><th>Автомобиль</th><th class="text-end">Сумма, ₽</th></tr></thead>
+            <tbody>
+                @foreach (var p in _purchases)
+                {
+                    <tr>
+                        <td>@p.SaleDate.ToString("dd.MM.yyyy")</td>
+                        <td>@p.Car</td>
+                        <td class="text-end">@p.Amount.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<CustomerDto>? _customers;
+    private List<SaleDto>? _purchases;
+    private int _selectedId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<CustomersData>(
+            "query { customers { id lastName firstName middleName phone email } }");
+        _customers = data.Customers;
+    }
+
+    private async Task LoadPurchases(int id)
+    {
+        _selectedId = id;
+        var data = await Gql.QueryAsync<CustomerPurchasesData>(@"
+            query ($customerId: Int!) {
+              customerPurchases(customerId: $customerId) {
+                saleDate amount car
+              }
+            }",
+            new { customerId = id });
+        _purchases = data.CustomerPurchases;
+    }
+}

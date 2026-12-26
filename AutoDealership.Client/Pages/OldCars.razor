@@ -1,0 +1,37 @@
+﻿@page "/old-cars"
+@inject GraphQlClient Gql
+
+<h3>Автомобили в продаже более года</h3>
+
+@if (_cars is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped mt-3">
+        <thead><tr><th>Марка</th><th>Модель</th><th>Класс</th><th>В продаже с</th></tr></thead>
+        <tbody>
+            @foreach (var c in _cars)
+            {
+                <tr>
+                    <td>@c.Brand</td>
+                    <td>@c.Model</td>
+                    <td>@c.CarClass</td>
+                    <td>@c.ArrivalDate.ToString("dd.MM.yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<CarDto>? _cars;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await Gql.QueryAsync<CarsOnSaleOverYearData>(@"
+            query { carsOnSaleOverYear { brand model carClass arrivalDate } }");
+        _cars = data.CarsOnSaleOverYear;
+    }
+}
